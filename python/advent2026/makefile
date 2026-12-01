@@ -1,5 +1,5 @@
 
 .SUFFIXES: .py .run
 
-.py.run: data/$*.txt
+.py.run:
 	python $< data/$*.txt
