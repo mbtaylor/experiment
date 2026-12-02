@@ -1,10 +1,5 @@
-import sys
-
 SEQ = 'roygbv'
-
 R = len(SEQ)
-
-program = list(open('data/day02.txt'))[0].rstrip()
 
 def index(c):
     i = 0;
@@ -26,15 +21,13 @@ def distance(prog):
 
 def part2(prog):
     ic = 0;
-    counts = {}
-    for c in SEQ:
-        counts[c] = 0;
+    counts = dict.fromkeys(SEQ, 0)
     for c in prog:
         counts[c] += 1
     ic = 0
     dist = 0
     while True:
-        for step in reversed(range(1,7)):
+        for step in range(6,0,-1):
             c1 = SEQ[(ic+step) % R]
             if counts[c1] > 0:
                 counts[c1] -= 1
@@ -42,6 +35,8 @@ def part2(prog):
                 break
             if step == 1:
                 return ic
+
+program = list(open('data/day02.txt'))[0].rstrip()
 
 print("Part 1:", distance(program))
 print("Part 2:", part2(program))
