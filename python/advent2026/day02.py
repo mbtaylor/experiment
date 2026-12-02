@@ -21,13 +21,12 @@ def index(c):
 
 def part1(prog):
     ipos = 0
+    pl = len(prog)
     for c in prog:
         ic = index(c)
         ij = (ipos // R) * R + ic
-        id = ij - ipos
-        while id <= 0:
-            id += R
-        ipos += id
+        id = ( pl * R + ( ij - ipos ) ) % R
+        ipos += R if id == 0 else id
     return ipos
 
 print("Part 1:", part1(program))
