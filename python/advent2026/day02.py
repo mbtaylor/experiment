@@ -1,23 +1,18 @@
 import sys
 
-R = 6
+SEQ = 'roygbv'
+
+R = len(SEQ)
+
 program = list(open('data/day02.txt'))[0].rstrip()
 
 def index(c):
-    if c == 'r':
-        return 0
-    elif c == 'o':
-        return 1
-    elif c == 'y':
-        return 2
-    elif c == 'g':
-        return 3
-    elif c == 'b':
-        return 4
-    elif c == 'v':
-        return 5
-    else:
-        raise Error
+    i = 0;
+    for k in SEQ:
+        if c == k:
+            return i;
+        i += 1
+    raise Error
 
 def part1(prog):
     ipos = 0
