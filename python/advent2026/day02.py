@@ -14,7 +14,7 @@ def index(c):
         i += 1
     raise Error
 
-def part1(prog):
+def distance(prog):
     ipos = 0
     pl = len(prog)
     for c in prog:
@@ -24,5 +24,25 @@ def part1(prog):
         ipos += R if id == 0 else id
     return ipos
 
-print("Part 1:", part1(program))
+def part2(prog):
+    ic = 0;
+    counts = {}
+    for c in SEQ:
+        counts[c] = 0;
+    for c in prog:
+        counts[c] += 1
+    ic = 0
+    dist = 0
+    while True:
+        for step in reversed(range(1,7)):
+            c1 = SEQ[(ic+step) % R]
+            if counts[c1] > 0:
+                counts[c1] -= 1
+                ic += step
+                break
+            if step == 1:
+                return ic
+
+print("Part 1:", distance(program))
+print("Part 2:", part2(program))
 
