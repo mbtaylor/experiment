@@ -28,7 +28,11 @@ def can_instruct(line, period):
 def part1(lines):
     return sum(cost(line) for line in lines)
 
+def part2(lines):
+    return cost("".join(lines))
+
 file = "data/day04.txt"
 input = read_lines(file)
 
 print("Part 1:", part1(input))
+print("Part 2:", part2(input))
