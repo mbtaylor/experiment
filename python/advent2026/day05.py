@@ -22,8 +22,8 @@ def keyfunc(key):
 
 def part1(keys):
     funcs = [keyfunc(key) for key in keys]
-    outset = set()
     nf = len(funcs)
+    outset = set()
     for i in range(0, nf**3):
         value = 0
         k = i
@@ -33,11 +33,31 @@ def part1(keys):
             k = k // nf
     return sum(outset)
 
+def part2(keys):
+    funcs = [keyfunc(key) for key in keys]
+    s = set([0])
+    while True:
+        s2 = added(s, funcs)
+        if s2:
+            for v in s2:
+                s.add(v)
+        else:
+            return sum(s)
+
+def added(s, funcs):
+    s2 = set()
+    for v in s:
+        for f in funcs:
+            v2 = f(v)
+            if v2 not in s and v2 <= 9999:
+                s2.add(v2)
+    return s2
+
 line = list(open('data/day05.txt'))[0].rstrip();
-# line = '[9] [*9] [/2] [1->9] [oct] [bksp]'
 
 keys = split_keys(line)
 
 print("Part 1:", part1(keys))
+print("Part 2:", part2(keys))
 
 
