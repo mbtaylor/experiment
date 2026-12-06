@@ -1,4 +1,3 @@
-import math
 
 class Graph:
     nodes = dict()
@@ -30,45 +29,43 @@ class Graph:
     def corners(self):
         return [n for n in self.nodes if self.ncount(n) == 2]
 
-    def read_row(self, corner0, dir=False, lastrow=False):
-        row = [corner0]
-        next_corner = None
-        n0 = corner0
+    def read_row0(self, corner, dir=False):
+        row = [corner]
+        n0 = corner
         while True:
             nexts = [n for n in self.nodes[n0]
                      if self.ncount(n) < 4 and n not in row]
-            n1 = nexts[min(len(nexts) - 1, 1 if dir else 0)]
-            if next_corner is None:
-               next_corner = nexts[min(len(nexts) - 1, 0 if dir else 1)]
+            n1 = nexts[1 if (dir and len(nexts)>1) else 0]
             row.append(n1)
-            if self.ncount(n1) == (1 if lastrow else 2):
+            if self.ncount(n1) == 2:
                 break
             n0 = n1
-        return (row, next_corner)
+        return row
 
-    def strip_nodes(self, removables):
-        for neighbours in self.nodes.values():
-            for rn in removables:
-                neighbours.discard(rn)
-        for rn in removables:
-            self.nodes.pop(rn)
-
-    def rows(self):
+    def read_rows(self, corner0=None, dir=False):
+        if corner0 is None:
+            corner0 = self.corners()[0]
+        row0 = self.read_row0(corner0, dir=dir)
+        used = set()
         rows = []
-        c0 = self.corners()[0]
-        nx = None
-        while self.nodes:
-            (row, c1) = self.read_row(c0, dir=False)
-            if nx is None:
-                nx = len(row)
-            elif len(self.nodes) == nx:
-                (row, c1) = self.read_row(c0, lastrow=True)
-            elif len(row) != nx:
-                (row, c1) = self.read_row(c0, dir=True)
-            c0 = c1
-            rows.append(row)
-            self.strip_nodes(row)
+        while True:
+            for n in row0:
+                used.add(n)
+            rows.append(row0)
+            if len(used) == len(self.nodes):
+                break
+            row1 = []
+            for n in row0:
+                row1.append([n for n in self.nodes[n] if n not in used][0])
+            row0 = row1
         return rows
+
+def find_offset(row_list, inode, px, py):
+    for iy in range(0, len(row_list)):
+        for ix in range(0, len(row_list[0])):
+            if row_list[iy][ix] == inode:
+                return (px - ix, py - iy)
+    assert False
 
 def part1(graph):
     graph = graph.copy()
@@ -79,17 +76,21 @@ def part1(graph):
             return graph.nodes.popitem()[0]
 
 def part2(graph):
-    rows = graph.copy().rows()
-    for r in rows: print(r)
+    for c0 in graph.corners():
+        for dir in (False, True):
+            rows = graph.read_rows(c0, dir=dir)
+            o1 = find_offset(rows, 1, 47, 30)
+            o2 = find_offset(rows, 2, 29, 59)
+            o3 = find_offset(rows, 3, 56, 35)
+            if o1 == o2 and o2 == o3:
+                o2026 = find_offset(rows, 2026, 0, 0)
+                return (o1[0] - o2026[0], o1[1] - o2026[1])
 
-file = 'test.txt'
-# file = 'data/day06.txt'
-lines = [line for line in open(file)]
+file = 'data/day06.txt'
 
 graph = Graph()
-graph.read_lines(lines)
+graph.read_lines([line for line in open(file)])
 
 print('Part 1:', part1(graph))
 print('Part 2:', part2(graph))
-
 
